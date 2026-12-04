@@ -17,6 +17,8 @@ export type NavigateOptions<S = any> = {
   state?: S;
   /** Enable view transitions for this navigation (used with aroundNav) */
   transition?: boolean;
+  /** Skip scroll handling for this navigation (used with aroundNav) */
+  skipScroll?: boolean;
 };
 
 // Function that wraps navigate calls, useful for view transitions

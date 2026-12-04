@@ -27,6 +27,7 @@ const filesToCopy = [
   "paths.js",
   "use-browser-location.js",
   "use-hash-location.js",
+  "use-scroll-restoration.js",
   "use-sync-external-store.js",
   "use-sync-external-store.native.js",
   "index.js",

@@ -89,6 +89,7 @@ dashboards and more.
   - [Can I use _wouter_ in my TypeScript project?](#can-i-use-wouter-in-my-typescript-project)
   - [How can add animated route transitions?](#how-can-add-animated-route-transitions)
   - [How do I add view transitions to my app?](#how-do-i-add-view-transitions-to-my-app)
+  - [How do I restore scroll positions?](#how-do-i-restore-scroll-positions)
   - [Preact support?](#preact-support)
   - [Server-side Rendering support (SSR)?](#server-side-rendering-support-ssr)
   - [How do I configure the router to render a specific route in tests?](#how-do-i-configure-the-router-to-render-a-specific-route-in-tests)
@@ -943,6 +944,33 @@ const aroundNav: AroundNavHandler = (navigate, to, options) => {
   }
 };
 ```
+
+### How do I restore scroll positions?
+
+Use the `wouter/use-scroll-restoration` module. It saves positions in
+`sessionStorage`, restores Back/Forward entries and reloads independently, and
+falls back to scrolling to the top for new pages.
+
+```jsx
+import { Router } from "wouter";
+import { useScrollRestoration } from "wouter/use-scroll-restoration";
+
+function App() {
+  const aroundNav = useScrollRestoration();
+
+  return (
+    <Router aroundNav={aroundNav}>
+      {/* Your routes here */}
+    </Router>
+  );
+}
+```
+
+`createScrollRestoration()` provides the same handler outside a component.
+`composeAroundNav(scrollRestoration, viewTransitions)` combines it with other
+`aroundNav` handlers. Navigation handlers may be asynchronous; when several
+checks overlap, only the newest navigation is allowed to commit. Pass
+`skipScroll` in navigation options to skip scroll handling for one navigation.
 
 ### Preact support?
 

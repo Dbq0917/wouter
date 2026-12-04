@@ -68,6 +68,18 @@ export const useParams = () => useContext(ParamsCtx);
 const usePathnameFromRouter = (router, base = router.base) =>
   relativePath(base, router.hook(router)[0]);
 
+// Every navigation gets a sequence number. An `aroundNav` handler may be
+// asynchronous (for example, an async route check), so an older navigation
+// must not be allowed to commit after a newer one has started.
+let navigationSequence = 0;
+
+if (typeof window !== "undefined") {
+  // Direct History API calls and Back/Forward are newer navigations too, so
+  // they must invalidate an async check that is still in flight.
+  for (const event of ["popstate", "pushState", "replaceState", "hashchange"])
+    addEventListener(event, () => navigationSequence++);
+}
+
 const useLocationFromRouter = (router) => {
   const [location, navigate] = router.hook(router);
 
@@ -76,9 +88,17 @@ const useLocationFromRouter = (router) => {
   // (This is achieved via `useEvent`.)
   return [
     relativePath(router.base, location),
-    useEvent((to, opts) =>
-      router.aroundNav(navigate, absolutePath(to, router.base), opts)
-    ),
+    useEvent((to, opts) => {
+      const sequence = ++navigationSequence;
+      const guardedNavigate = (nextTo, nextOpts) =>
+        sequence === navigationSequence && navigate(nextTo, nextOpts);
+
+      return router.aroundNav(
+        guardedNavigate,
+        absolutePath(to, router.base),
+        opts
+      );
+    }),
   ];
 };
 
@@ -265,6 +285,7 @@ export const Link = forwardRef((props, ref) => {
     replace /* ignore nav props */,
     state /* ignore nav props */,
     transition /* ignore nav props */,
+    skipScroll /* ignore nav props */,
     /* eslint-enable no-unused-vars */
 
     ...linkProps
